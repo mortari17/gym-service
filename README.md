@@ -79,6 +79,17 @@ docker compose ps
 docker logs gym-service-sqlserver-init
 ```
 
+### Porta 1433 ocupada ou bloqueada
+
+Se aparecer o erro `ports are not available ... 1433`, porque já existe um SQL Server instalado na máquina ou porque o Windows/Hyper-V reservou a porta (confira com `netsh int ipv4 show excludedportrange protocol=tcp`), suba o container em outra porta e informe essa porta na `DB_URL`:
+
+```powershell
+$env:SQLSERVER_PORT="14330"
+docker compose up -d
+$env:DB_URL="jdbc:sqlserver://localhost:14330;databaseName=gymdb;encrypt=true;trustServerCertificate=true"
+.\mvnw.cmd spring-boot:run
+```
+
 Para parar o banco: `docker compose down`
 Para parar e **apagar os dados**: `docker compose down -v`
 
@@ -288,6 +299,8 @@ docker exec -it gym-service-sqlserver /opt/mssql-tools18/bin/sqlcmd \
   -S localhost -U sa -P "GymService@2026" -C -d gymdb \
   -Q "SELECT * FROM workouts; SELECT * FROM exercises;"
 ```
+
+> No Git Bash (Windows), rode antes `export MSYS_NO_PATHCONV=1` para que o caminho `/opt/...` não seja convertido.
 
 ---
 
